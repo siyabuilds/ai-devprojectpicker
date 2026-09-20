@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { User, Briefcase, Search, Loader2, AlertCircle } from "lucide-react";
+import {
+  User,
+  Briefcase,
+  Search,
+  Loader2,
+  AlertCircle,
+  RotateCcw,
+} from "lucide-react";
 
 interface AnalysisFormProps {
   onAnalyze: (username: string, jobDescription: string) => void;
@@ -23,7 +30,10 @@ export function AnalysisForm({ onAnalyze, loading, error }: AnalysisFormProps) {
     <div className="p-6 md:p-8 bg-white/30 dark:bg-zinc-900/30 backdrop-blur-xl rounded-none border border-white/20 dark:border-zinc-700/50 shadow-lg">
       <form onSubmit={handleSubmit} className="flex flex-col gap-5 md:gap-6">
         <div>
-          <label htmlFor="username" className="flex items-center gap-2 text-sm font-medium mb-2 text-zinc-600 dark:text-zinc-300">
+          <label
+            htmlFor="username"
+            className="flex items-center gap-2 text-sm font-medium mb-2 text-zinc-600 dark:text-zinc-300"
+          >
             <User className="w-4 h-4" />
             GitHub Username
           </label>
@@ -40,10 +50,25 @@ export function AnalysisForm({ onAnalyze, loading, error }: AnalysisFormProps) {
         </div>
 
         <div>
-          <label htmlFor="jobDescription" className="flex items-center gap-2 text-sm font-medium mb-2 text-zinc-600 dark:text-zinc-300">
-            <Briefcase className="w-4 h-4" />
-            Job Description
-          </label>
+          <div className="flex items-center justify-between mb-2">
+            <label
+              htmlFor="jobDescription"
+              className="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-300"
+            >
+              <Briefcase className="w-4 h-4" />
+              Job Description
+            </label>
+            <button
+              type="button"
+              onClick={() => setJobDescription("")}
+              disabled={loading || !jobDescription}
+              className="flex items-center justify-center p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              aria-label="Clear job description"
+              title="Clear job description"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          </div>
           <textarea
             id="jobDescription"
             className="w-full h-48 resize-y bg-white/50 dark:bg-zinc-900/50 backdrop-blur-md border border-white/20 dark:border-zinc-700/50 rounded-none px-4 py-3 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 focus:border-transparent transition-all shadow-sm"
@@ -55,8 +80,8 @@ export function AnalysisForm({ onAnalyze, loading, error }: AnalysisFormProps) {
           />
         </div>
 
-        <button 
-          type="submit" 
+        <button
+          type="submit"
           disabled={loading || !username || !jobDescription}
           className="w-full group relative flex items-center justify-center gap-2 bg-zinc-900/90 text-white dark:bg-zinc-100/90 dark:text-zinc-900 backdrop-blur-md py-3.5 px-4 rounded-none font-medium tracking-tight hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 shadow-lg border border-white/10 dark:border-black/10"
         >
