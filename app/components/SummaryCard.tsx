@@ -1,52 +1,12 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Check, Clipboard, Copy } from "lucide-react";
+import { useState } from "react";
 
-interface SummaryCardProps {
-  summary: string;
-}
+interface SummaryCardProps { summary: string; }
 
 export function SummaryCard({ summary }: SummaryCardProps) {
-  const [isCopied, setIsCopied] = useState(false);
-
-  useEffect(() => {
-    const handleDocumentCopy = (e: ClipboardEvent) => {
-      const selection = window.getSelection()?.toString();
-      if (!selection) return;
-      e.preventDefault();
-      e.clipboardData?.setData("text/plain", selection);
-    };
-
-    document.addEventListener("copy", handleDocumentCopy);
-    return () => {
-      document.removeEventListener("copy", handleDocumentCopy);
-    };
-  }, []);
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(summary);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
-  };
-
-  return (
-    <div className="group relative bg-white/40 dark:bg-zinc-900/40 backdrop-blur-xl rounded-none p-6 md:p-8 border border-white/20 dark:border-zinc-700/50 shadow-lg">
-      <div className="flex justify-between items-start mb-4">
-        <h3 className="font-medium text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-          Professional Summary
-        </h3>
-        <button 
-          onClick={handleCopy}
-          className="p-2 bg-white/50 dark:bg-zinc-800/50 backdrop-blur-sm border border-white/20 dark:border-zinc-700/50 rounded-none hover:bg-white/70 dark:hover:bg-zinc-700/50 transition-all active:scale-95 shadow-sm text-zinc-600 dark:text-zinc-300"
-          title="Copy summary"
-        >
-          {isCopied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
-        </button>
-      </div>
-      <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-        {summary}
-      </p>
-    </div>
-  );
+  const [copied, setCopied] = useState(false);
+  const copy = async () => { await navigator.clipboard.writeText(summary); setCopied(true); window.setTimeout(() => setCopied(false), 2000); };
+  return <section aria-labelledby="summary-title" className="rounded-xl border border-(--line) bg-(--surface) p-5 shadow-[0_12px_32px_rgb(24_28_34/0.06)] sm:p-6"><div className="flex items-center justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--muted)">Positioning</p><h2 id="summary-title" className="mt-1 font-display text-lg font-semibold">Professional summary</h2></div><button type="button" onClick={copy} className="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors hover:bg-(--surface-subtle)" aria-label="Copy professional summary">{copied ? <Check className="size-4 text-emerald-600" /> : <Copy className="size-4" />}<span className="hidden sm:inline">{copied ? "Copied" : "Copy"}</span></button></div><div className="mt-5 flex gap-3 border-l-2 border-[var(--accent)] pl-4"><Clipboard className="mt-1 size-4 shrink-0 text-(--accent)" /><p className="max-w-3xl text-[15px] leading-7 text-(--muted)">{summary}</p></div></section>;
 }

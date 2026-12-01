@@ -1,29 +1,10 @@
 "use client";
 
-interface SkillGroupingsCardProps {
-  skillGroupings: { category: string; skills: string[] }[];
-}
+import { Layers3 } from "lucide-react";
+
+interface SkillGroupingsCardProps { skillGroupings: { category: string; skills: string[] }[]; }
 
 export function SkillGroupingsCard({ skillGroupings }: SkillGroupingsCardProps) {
-  if (!skillGroupings || skillGroupings.length === 0) return null;
-
-  return (
-    <div className="bg-white/40 dark:bg-zinc-900/40 backdrop-blur-xl rounded-none p-6 md:p-8 border border-white/20 dark:border-zinc-700/50 shadow-lg">
-      <h3 className="font-medium text-zinc-900 dark:text-zinc-100 mb-4 flex items-center gap-2">
-        Demonstrated Skills (Matched to Role)
-      </h3>
-      <div className="flex flex-col gap-4">
-        {skillGroupings.map((group, idx) => (
-          <div key={idx} className="flex gap-4 items-start">
-            <span className="font-semibold text-zinc-800 dark:text-zinc-200 min-w-[100px]">
-              {group.category}:
-            </span>
-            <div className="flex-1 text-zinc-700 dark:text-zinc-300">
-              {group.skills.join(", ")}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+  if (!skillGroupings.length) return null;
+  return <section aria-labelledby="skills-title" className="rounded-xl border border-(--line) bg-(--surface) p-5 shadow-[0_12px_32px_rgb(24_28_34/0.06)] sm:p-6"><div className="flex gap-3"><div className="grid size-9 place-items-center rounded-md bg-(--surface-subtle)"><Layers3 className="size-4 text-(--muted)" /></div><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--muted)">Evidence map</p><h2 id="skills-title" className="mt-1 font-display text-lg font-semibold">Demonstrated skills</h2></div></div><dl className="mt-5 grid gap-5 sm:grid-cols-2">{skillGroupings.map((group) => <div key={group.category} className="border-t pt-3"><dt className="text-sm font-semibold">{group.category}</dt><dd className="mt-2 flex flex-wrap gap-1.5">{group.skills.map((skill) => <span key={skill} className="rounded-md border bg-(--surface-subtle) px-2 py-1 text-xs font-medium text-(--muted)">{skill}</span>)}</dd></div>)}</dl></section>;
 }

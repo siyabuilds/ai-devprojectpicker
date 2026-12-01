@@ -1,21 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { FileSearch, GitBranch, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
-export function EmptyState() {
-  return (
-    <motion.div 
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      className="min-h-[300px] lg:h-[400px] flex flex-col items-center justify-center gap-4 border border-dashed border-zinc-200/50 dark:border-zinc-800/50 bg-white/20 dark:bg-zinc-900/20 backdrop-blur-md p-6 lg:p-8 text-center text-zinc-500 rounded-none"
-    >
-      <Search className="w-12 h-12 text-zinc-300 dark:text-zinc-700" />
-      <div>
-        <h3 className="font-medium text-lg text-zinc-700 dark:text-zinc-300">No data yet</h3>
-        <p className="text-zinc-400">Fill in the details on the left to analyze the match.</p>
-      </div>
-    </motion.div>
-  );
-}
+export function EmptyState() { return <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-xl border border-dashed border-(--line) bg-(--surface) p-6 sm:p-8"><div className="grid size-11 place-items-center rounded-lg bg-(--surface-subtle) text-(--accent)"><FileSearch className="size-5" /></div><h2 className="mt-5 font-display text-xl font-semibold">Your role-fit report will appear here</h2><p className="mt-2 max-w-lg text-sm leading-6 text-(--muted)">Use a public GitHub profile and the complete role description to generate a focused project shortlist with reusable CV evidence.</p><div className="mt-7 grid gap-3 sm:grid-cols-3">{[[GitBranch, "Repository evidence"], [FileSearch, "Role alignment"], [Sparkles, "CV positioning"]].map(([Icon, label]) => { const Symbol = Icon as typeof GitBranch; return <div key={label as string} className="flex items-center gap-2 rounded-md border bg-(--surface-subtle) px-3 py-2.5 text-xs font-medium text-(--muted)"><Symbol className="size-3.5 text-(--accent)" />{label as string}</div>; })}</div></motion.section>; }

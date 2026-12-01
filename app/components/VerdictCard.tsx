@@ -1,27 +1,14 @@
 "use client";
 
-import { CheckCircle2, AlertTriangle, XCircle } from "lucide-react";
+import { CheckCircle2, CircleAlert, XCircle } from "lucide-react";
 
-interface VerdictCardProps {
-  verdict: string;
-  roleRelevancePercentage?: number;
-}
+interface VerdictCardProps { verdict: string; roleRelevancePercentage?: number; }
 
-export function VerdictCard({ verdict, roleRelevancePercentage }: VerdictCardProps) {
-  return (
-    <div className="bg-white/40 dark:bg-zinc-900/40 backdrop-blur-xl rounded-none p-6 border border-white/20 dark:border-zinc-700/50 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div className="flex items-center gap-3">
-        {verdict.includes("Strong") && <div className="p-2 bg-green-100/50 dark:bg-green-500/20 text-green-600 dark:text-green-400 rounded-none backdrop-blur-sm border border-green-200/50 dark:border-green-500/20"><CheckCircle2 className="w-6 h-6" /></div>}
-        {verdict.includes("Decent") && <div className="p-2 bg-yellow-100/50 dark:bg-yellow-500/20 text-yellow-600 dark:text-yellow-400 rounded-none backdrop-blur-sm border border-yellow-200/50 dark:border-yellow-500/20"><AlertTriangle className="w-6 h-6" /></div>}
-        {verdict.includes("Weak") && <div className="p-2 bg-red-100/50 dark:bg-red-500/20 text-red-600 dark:text-red-400 rounded-none backdrop-blur-sm border border-red-200/50 dark:border-red-500/20"><XCircle className="w-6 h-6" /></div>}
-        <h2 className="font-display text-xl font-semibold tracking-tight">{verdict}</h2>
-      </div>
-      {roleRelevancePercentage !== undefined && (
-        <div className="flex flex-col items-end">
-          <span className="text-3xl font-display font-bold tracking-tight text-zinc-900 dark:text-zinc-100">{roleRelevancePercentage}%</span>
-          <span className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Match Score</span>
-        </div>
-      )}
-    </div>
-  );
+export function VerdictCard({ verdict, roleRelevancePercentage = 0 }: VerdictCardProps) {
+  const isStrong = verdict.includes("Strong");
+  const isWeak = verdict.includes("Weak");
+  const Icon = isStrong ? CheckCircle2 : isWeak ? XCircle : CircleAlert;
+  const label = isStrong ? "High alignment" : isWeak ? "Limited alignment" : "Partial alignment";
+  const score = Math.min(100, Math.max(0, roleRelevancePercentage));
+  return <section aria-labelledby="assessment-title" className="overflow-hidden rounded-xl border border-(--line) bg-(--surface) shadow-[0_12px_32px_rgb(24_28_34/0.06)]"><div className="grid gap-6 p-5 sm:grid-cols-[1fr_auto] sm:p-6"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--muted)">Overall assessment</p><div className="mt-3 flex items-start gap-3"><div className={`grid size-10 shrink-0 place-items-center rounded-md ${isStrong ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300" : isWeak ? "bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-300" : "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300"}`}><Icon className="size-5" /></div><div><h1 id="assessment-title" className="font-display text-xl font-semibold tracking-tight sm:text-2xl">{verdict || "Assessment complete"}</h1><p className="mt-1 text-sm leading-6 text-(--muted)">{label} based on the overlap between role requirements and documented project evidence.</p></div></div></div><div className="sm:text-right"><p className="font-display text-5xl font-semibold tracking-[-0.06em]">{score}<span className="text-2xl text-(--muted)">%</span></p><p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-(--muted)">Role relevance</p></div></div><div className="h-1 bg-(--surface-subtle)"><div className="h-full bg-(--accent) transition-[width] duration-700" style={{ width: `${score}%` }} /></div></section>;
 }

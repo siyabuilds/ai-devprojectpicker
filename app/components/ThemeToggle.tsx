@@ -1,42 +1,20 @@
 "use client";
 
-import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return <div style={{ width: 40, height: 40 }} />; // placeholder
-  }
+  const isDark = resolvedTheme === "dark";
 
   return (
     <button
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      className="theme-toggle"
-      aria-label="Toggle theme"
-      style={{
-        background: "var(--card-bg)",
-        border: "1px solid var(--border-color)",
-        color: "var(--text-primary)",
-        cursor: "pointer",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "0.5rem",
-        borderRadius: "0.5rem",
-        transition: "all 0.2s ease",
-        boxShadow: "0 2px 4px rgba(0, 0, 0, 0.05)"
-      }}
+      type="button"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="grid size-9 place-items-center rounded-md border border-(--line) bg-(--surface) text-(--muted) transition-colors hover:text-(--ink)"
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
     >
-      {resolvedTheme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+      {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </button>
   );
 }
