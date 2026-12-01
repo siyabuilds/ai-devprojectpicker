@@ -1,13 +1,13 @@
-const githubApiKey = process.env.GITHUB_API_KEY;
-
-if (!githubApiKey) {
-  throw new Error("Missing GITHUB_API_KEY");
-}
-
 export async function githubFetch<T>(
   endpoint: string,
   init?: RequestInit
 ): Promise<T> {
+  const githubApiKey = process.env.GITHUB_API_KEY;
+
+  if (!githubApiKey) {
+    throw new Error("Missing GITHUB_API_KEY");
+  }
+
   const response = await fetch(
     `https://api.github.com${endpoint}`,
     {

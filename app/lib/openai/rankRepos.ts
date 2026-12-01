@@ -1,15 +1,17 @@
-import { LightweightRepo } from "../../types/github";
+import { EnrichedRepo, LightweightRepo } from "../../types/github";
 import { RankedRepo } from "../../types/recommendation";
-import { openai } from "./client";
+import { getOpenAIClient, getOpenAIModel } from "./client";
 import { rankReposSchema } from "./schemas";
 import { rankReposSystemPrompt } from "./prompts/rankReposPrompt";
 
 export async function rankRepos(
   jobDescription: string,
-  repositories: LightweightRepo[],
+  repositories: Array<LightweightRepo | EnrichedRepo>,
 ): Promise<RankedRepo[]> {
+  const openai = getOpenAIClient();
+
   const response = await openai.responses.create({
-    model: "o5",
+    model: getOpenAIModel(),
 
     reasoning: {
       effort: "medium",
