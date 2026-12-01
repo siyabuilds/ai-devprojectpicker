@@ -1,17 +1,16 @@
 "use client";
 
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { Activity, GitBranch, Sparkles } from "lucide-react";
 import { useState } from "react";
-import { Zap } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-
-import { ThemeToggle } from "./components/ThemeToggle";
 import { AnalysisForm } from "./components/AnalysisForm";
 import { EmptyState } from "./components/EmptyState";
 import { LoadingState } from "./components/LoadingState";
-import { VerdictCard } from "./components/VerdictCard";
-import { SummaryCard } from "./components/SummaryCard";
-import { SkillGroupingsCard } from "./components/SkillGroupingsCard";
 import { ProjectCard } from "./components/ProjectCard";
+import { SkillGroupingsCard } from "./components/SkillGroupingsCard";
+import { SummaryCard } from "./components/SummaryCard";
+import { ThemeToggle } from "./components/ThemeToggle";
+import { VerdictCard } from "./components/VerdictCard";
 import { AnalysisResult } from "./types";
 
 export default function Home() {
@@ -20,117 +19,15 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
 
   const handleAnalyze = async (username: string, jobDescription: string) => {
-    setLoading(true);
-    setError(null);
-    setResults(null);
-
+    setLoading(true); setError(null); setResults(null);
     try {
-      const response = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, jobDescription }),
-      });
-
-      if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.error || "Failed to analyze projects");
-      }
-
+      const response = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, jobDescription }) });
       const data = await response.json();
-      setResults({ 
-        verdict: data.verdict || "", 
-        roleRelevancePercentage: data.roleRelevancePercentage || 0, 
-        summary: data.summary || "",
-        skillGroupings: data.skillGroupings || [],
-        projects: data.projects 
-      });
-    } catch (err: Error | unknown) {
-      setError(err instanceof Error ? err.message : "An unknown error occurred");
-    } finally {
-      setLoading(false);
-    }
+      if (!response.ok) throw new Error(data.error || "Failed to analyse projects");
+      setResults({ verdict: data.verdict || "", roleRelevancePercentage: data.roleRelevancePercentage || 0, summary: data.summary || "", skillGroupings: data.skillGroupings || [], projects: data.projects || [] });
+    } catch (err: unknown) { setError(err instanceof Error ? err.message : "An unexpected error occurred while analysing this profile."); }
+    finally { setLoading(false); }
   };
 
-  return (
-    <div className="relative min-h-screen bg-[#fafafa] dark:bg-[#0a0a0a] text-zinc-900 dark:text-zinc-100 font-sans selection:bg-zinc-200 dark:selection:bg-zinc-800 overflow-x-hidden">
-      {/* Background Orbs */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden flex justify-center z-0">
-        <div className="absolute -top-40 -z-10 h-[300px] w-[500px] rounded-full bg-blue-500/20 blur-[100px] mix-blend-multiply dark:mix-blend-screen opacity-50"></div>
-        <div className="absolute top-40 right-20 -z-10 h-[300px] w-[400px] rounded-full bg-purple-500/10 blur-[100px] mix-blend-multiply dark:mix-blend-screen opacity-50"></div>
-      </div>
-
-      <nav className="relative z-10 flex items-center justify-between px-6 py-4 mx-auto max-w-6xl">
-        <div className="flex items-center gap-2">
-          <Zap className="w-5 h-5" />
-          <span className="font-display font-semibold tracking-tight">AI Project Picker</span>
-        </div>
-        <ThemeToggle />
-      </nav>
-
-      <main className="relative z-10 mx-auto max-w-6xl px-6 py-12 md:py-20 lg:py-24">
-        
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight mb-4 text-balance">
-            Optimize your CV instantly
-          </h1>
-          <p className="text-zinc-500 dark:text-zinc-400 text-lg md:text-xl text-balance">
-            Automatically match your best GitHub projects against any job description to build a compelling narrative.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          
-          {/* Input Form Column */}
-          <div className="lg:col-span-5 h-fit lg:sticky lg:top-24 mb-8 lg:mb-0">
-            <AnalysisForm onAnalyze={handleAnalyze} loading={loading} error={error} />
-          </div>
-
-          {/* Results Column */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
-            <AnimatePresence mode="wait">
-              {!results && !loading ? (
-                <EmptyState key="empty" />
-              ) : loading ? (
-                <LoadingState key="loading" />
-              ) : results ? (
-                <motion.div 
-                  key="results"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex flex-col gap-8"
-                >
-                  <VerdictCard 
-                    verdict={results.verdict} 
-                    roleRelevancePercentage={results.roleRelevancePercentage} 
-                  />
-
-                  {results.summary && (
-                    <SummaryCard summary={results.summary} />
-                  )}
-
-                  {results.skillGroupings && results.skillGroupings.length > 0 && (
-                    <SkillGroupingsCard skillGroupings={results.skillGroupings} />
-                  )}
-
-                  {results.projects?.length > 0 && (
-                    <div className="flex flex-col gap-6">
-                      <h3 className="font-medium text-zinc-900 dark:text-zinc-100 px-2 flex items-center gap-2">
-                        <span className="flex w-6 h-6 rounded-none bg-zinc-200/50 dark:bg-zinc-800/50 backdrop-blur-sm border border-black/10 dark:border-white/10 items-center justify-center text-xs font-semibold">{results.projects.length}</span>
-                        Highlighted Projects
-                      </h3>
-                      
-                      {results.projects.map((project, idx) => (
-                        <ProjectCard key={idx} project={project} index={idx} />
-                      ))}
-                    </div>
-                  )}
-
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
-          </div>
-        </div>
-      </main>
-    </div>
-  );
+  return <MotionConfig reducedMotion="user"><div className="min-h-screen bg-(--page)"><header className="border-b border-(--line) bg-(--page)"><div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"><a href="#top" className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight"><span className="grid size-8 place-items-center rounded-md bg-(--ink) text-(--surface)"><Sparkles className="size-4" /></span>Project Signal</a><div className="flex items-center gap-3"><a href="https://github.com" target="_blank" rel="noreferrer" className="hidden items-center gap-1.5 text-sm font-medium text-(--muted) transition-colors hover:text-(--ink) sm:flex"><GitBranch className="size-4" />GitHub</a><ThemeToggle /></div></div></header><main id="top" className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:px-8"><section className="max-w-3xl"><p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-(--accent)"><Activity className="size-3.5" /> Developer career intelligence</p><h1 className="mt-4 font-display text-4xl font-semibold tracking-[-0.055em] sm:text-5xl lg:text-6xl">Make your GitHub work speak directly to the role.</h1><p className="mt-5 max-w-2xl text-base leading-7 text-(--muted) sm:text-lg">Project Signal identifies the repository evidence that best demonstrates your fit, then turns it into a concise recruiter-ready narrative.</p></section><div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(340px,0.8fr)_minmax(0,1.2fr)] lg:gap-14"><aside className="lg:sticky lg:top-8"><AnalysisForm onAnalyze={handleAnalyze} loading={loading} error={error} /></aside><section aria-live="polite" aria-busy={loading} className="min-w-0"><AnimatePresence mode="wait">{loading ? <LoadingState key="loading" /> : results ? <motion.div key="results" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6"><VerdictCard verdict={results.verdict} roleRelevancePercentage={results.roleRelevancePercentage} />{results.summary && <SummaryCard summary={results.summary} />}{results.projects.length > 0 && <section aria-labelledby="projects-title"><div className="mb-4 flex items-baseline justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-(--muted)">Portfolio evidence</p><h2 id="projects-title" className="mt-1 font-display text-xl font-semibold">Recommended projects</h2></div><span className="text-sm text-(--muted)">{results.projects.length} selected</span></div><div className="space-y-4">{results.projects.map((project, index) => <ProjectCard key={`${project.url}-${index}`} project={project} index={index} />)}</div></section>}{results.skillGroupings.length > 0 && <SkillGroupingsCard skillGroupings={results.skillGroupings} />}{results.projects.length === 0 && <section className="rounded-xl border border-(--line) bg-(--surface) p-6"><h2 className="font-display text-lg font-semibold">No qualifying projects found</h2><p className="mt-2 text-sm leading-6 text-(--muted)">This profile did not return enough documented project evidence for a reliable recommendation. Try a profile with public repositories and complete README files.</p></section>}</motion.div> : <EmptyState key="empty" />}</AnimatePresence></section></div></main></div></MotionConfig>;
 }

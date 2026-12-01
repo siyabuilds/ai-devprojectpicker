@@ -14,8 +14,8 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: "AI Project Picker",
-  description: "Identify the best AI stack for your app",
+  title: "Project Signal | GitHub role-fit analysis",
+  description: "Turn your GitHub portfolio into evidence for your next role.",
 };
 
 export default function RootLayout({
