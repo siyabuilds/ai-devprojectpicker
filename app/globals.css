@@ -3,25 +3,50 @@
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
-
-  /* Colors */
-  --background: #ffffff;
-  --foreground: #09090b;
 }
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  background-color: var(--background);
-  color: var(--foreground);
+  --page: #f8f9fb;
+  --surface: #ffffff;
+  --surface-subtle: #f3f5f8;
+  --ink: #17181c;
+  --muted: #656b77;
+  --line: #e1e5ea;
+  --accent: #315fdb;
+  color: var(--ink);
+  background: var(--page);
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
+  --page: #101114;
+  --surface: #181a1f;
+  --surface-subtle: #202329;
+  --ink: #f5f6f7;
+  --muted: #a1a8b3;
+  --line: #30343b;
+  --accent: #8babff;
 }
 
+* { border-color: var(--line); }
+
+html { scroll-behavior: smooth; }
+
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+}
+
+button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
